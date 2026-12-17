@@ -1,0 +1,13 @@
+﻿Policy,Fine-tuning,Safety score (%) ↑,Progress ↑
+Epona,Before,34.9,0.764
+Epona,After,52.4,0.747
+DriveVLA-W0,Before,60.3,0.765
+DriveVLA-W0,After,72.3,0.751
+WorldDrive,Before,49.0,0.632
+WorldDrive,After,65.4,0.590
+DriveWAM,Before,40.8,0.747
+DriveWAM,After,61.0,0.675
+Qwen-Drive-1.0,Before,63.0,0.534
+Qwen-Drive-1.0,After,65.8,0.543
+Alpamayo 1.5 10B,Before,89.4,0.745
+Alpamayo 1.5 10B,After,90.1,0.727

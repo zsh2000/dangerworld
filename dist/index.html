@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DangerWorld for Safer Policy</title>
+<meta name="description" content="Learning safety-critical world models for safer autonomous driving policy. Compare generated scenarios and see how six driving policies change after fine-tuning.">
+<link rel="stylesheet" href="style.css">
+<script defer src="page.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4L20 12 6 20Z" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="4"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4H9 M15 4H20V9 M20 15V20H15 M9 20H4V15"/></symbol>
+<symbol id="pipeline" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1"/><path d="M12 8V12 M5 16V12H19V16"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path d="M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M3 3V21H22M8 16V12M13 16V5M18 16V9" stroke-width="2.4"/></symbol>
+</svg>
+<header id="top">
+<h1><span class="red">DangerWorld</span> for <span class="green">Safer Policy</span><br>
+<span class="subtitle">Learning Safety-critical World Models for Safer Autonomous Driving Policy</span></h1>
+<div class="authors">
+<span><a href="https://zsh2000.github.io/" target="_blank" rel="noopener">Shuhong Zheng</a><sup>1,2,3*</sup></span>
+<span><a href="https://sushantveer.github.io/" target="_blank" rel="noopener">Sushant Veer</a><sup>1</sup></span>
+<span><a href="https://thomasrantian.github.io/" target="_blank" rel="noopener">Thomas Tian</a><sup>1</sup></span>
+<span><a href="https://han20192019.github.io/" target="_blank" rel="noopener">Han Qi</a><sup>1,4*</sup></span>
+<span><a href="https://www.yulongc.xyz/" target="_blank" rel="noopener">Yulong Cao</a><sup>1</sup></span>
+<span><a href="https://xiaocw11.github.io/" target="_blank" rel="noopener">Chaowei Xiao</a><sup>1,5</sup></span>
+<span><a href="https://yanwang.org/" target="_blank" rel="noopener">Yan Wang</a><sup>1</sup></span>
+<span><a href="https://www.gilitschenski.org/igor/" target="_blank" rel="noopener">Igor Gilitschenski</a><sup>2,3†</sup></span>
+<span><a href="https://www.borisivanovic.com/" target="_blank" rel="noopener">Boris Ivanovic</a><sup>1†</sup></span>
+<span><a href="https://web.stanford.edu/~pavone/" target="_blank" rel="noopener">Marco Pavone</a><sup>1,6†</sup></span>
+<span><a href="https://research.nvidia.com/person/xinshuo-weng" target="_blank" rel="noopener">Xinshuo Weng</a><sup>1†</sup></span>
+</div>
+<div class="affiliations">
+<span><sup>1</sup>NVIDIA</span> <span><sup>2</sup>University of Toronto</span> <span><sup>3</sup>Vector Institute</span>
+<span><sup>4</sup>Harvard University</span> <span><sup>5</sup>Johns Hopkins University</span> <span><sup>6</sup>Stanford University</span>
+</div>
+<div class="credits"><span>* Work done during an internship at NVIDIA</span> <span>† Joint advising</span></div>
+<nav aria-label="Project">
+<a href="media/DangerWorld.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5z M14 2v6h5M9 12h6M9 16h6"/></svg>Paper</a>
+<button id="watch"><svg><use href="#play"/></svg>Full video <small>3:18</small></button>
+<a href="#training"><svg><use href="#pipeline"/></svg>Training pipeline</a>
+<a href="#gallery"><svg><use href="#grid"/></svg>Gallery</a>
+<a href="#results"><svg><use href="#chart"/></svg>Policy results</a>
+</nav>
+</header>
+<main>
+<section class="intro wrap" aria-label="Overview">
+<figure>
+<a href="media/teaser.png" target="_blank" aria-label="Open the paper teaser at full resolution"><img src="media/teaser.png" width="2462" height="1012" alt="DangerWorld generates safe and dangerous futures from a shared history. The paper compares policy trajectories and safety scores before and after fine-tuning."></a>
+<figcaption><strong>DangerWorld for Safer Policy.</strong> DangerWorld simulates near misses and collisions from ordinary driving histories. Pairing these videos with safe recovery trajectories helps driving policies avoid collisions in open-loop and closed-loop evaluations.</figcaption>
+</figure>
+</section>
+<section id="abstract" class="tint">
+<div class="wrap">
+<h2>Abstract</h2>
+<p>World models offer a scalable way to generate autonomous driving scenarios for policy training and evaluation. However, current world models are predominantly trained on safe driving clips and are therefore biased towards generating nominally safe future rollouts, even when the observed driving history indicates unsafe behavior in safety-critical scenarios. To address this, we present <strong>DangerWorld</strong>, a controllable safety-critical world model that can generate safe and unsafe driving futures conditioned on visual history, ego meta-action, and a desired safety label. Specifically, we first adapt a pretrained world model to a limited collection of real unsafe videos and use it to generate hazardous continuations from nominal driving histories, expanding the available safety-critical training data. We then combine the simulated unsafe videos with real safe videos to train the final model for controllable generation of safe and unsafe futures. Beyond simulating hazardous scenarios, DangerWorld provides a framework for evaluating and improving the safety of driving policies. Using our generated safety-critical driving videos, we curate an open-loop safety benchmark for evaluating the safety of driving policies, and derive a safety-critical training set with ego vehicle’s recovery trajectories for policy fine-tuning. Comprehensive experiments demonstrate that fine-tuning on our curated safety-critical data substantially improves the safety of existing driving policies across both open-loop and closed-loop evaluation benchmarks, including a nearly 80% reduction in unsafe driving behaviors.</p>
+</div>
+</section>
+<section id="training">
+<div class="wrap">
+<h2>Training pipeline</h2>
+<div class="method">
+<a href="media/pipeline.png" target="_blank" aria-label="Open the training diagram at full size"><img src="media/pipeline.png" width="1785" height="1100" loading="lazy" alt="NominalWorld initializes DemonWorld and DangerWorld. DangerJudge filters synthetic clips from DemonWorld for the final training set."></a>
+<div>
+<h3>Learn from ordinary driving</h3>
+<p>We train NominalWorld on safe driving videos so it can follow actions such as accelerating or changing lanes.</p>
+<h3>Generate and filter hazards</h3>
+<p>We adapt NominalWorld to real unsafe dashcam clips to create DemonWorld. It generates risky futures from ordinary scenes. DangerJudge filters them for plausible hazards.</p>
+<h3>Control the outcome</h3>
+<p>We train DangerWorld on real footage and the accepted synthetic clips. Given the driving history, an action and a safety label, it can generate a safe or unsafe future.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="gallery" class="tint"><div class="wrap">
+<h2>Generated scenarios</h2>
+<p>How do two world models continue the same driving scene? Compare Cosmos 3 and DangerWorld across four types of traffic conflict.</p>
+<div class="switch" role="group" aria-label="Scenario">
+<button data-clip="rear" aria-pressed="true">Rear-end collision</button>
+<button data-clip="cut" aria-pressed="false">Cut-in</button>
+<button data-clip="users" aria-pressed="false">Vulnerable road user</button>
+<button data-clip="turn" aria-pressed="false">Turning maneuver</button>
+</div>
+<figure class="player" id="rollout">
+<div class="screen">
+<div class="labels"><b>Cosmos 3</b><b>DangerWorld</b></div>
+<video muted playsinline preload="none" src="media/rear.mp4" poster="media/rear.jpg" aria-label="Rear-end collision comparison"></video>
+<div class="controls"></div>
+</div>
+<figcaption aria-live="polite">As the camera car accelerates, the gap to the white SUV closes.</figcaption>
+</figure>
+</div></section>
+<section id="results" class="wrap">
+<h2>Open-loop policy evaluation</h2>
+<p>We shift the observation window forward by 10, 15 or 20 frames into a generated hazard. At the 20-frame shift, all six policies overlap other road users less often after fine-tuning. For DriveVLA‑W0, the overlap rate falls from 43% to 9%.</p>
+<p class="hint">Scroll the table sideways to see all three frame shifts.</p>
+<div class="scroll" role="region" aria-label="Open-loop results, scroll horizontally for more metrics" tabindex="0">
+<table class="open">
+<caption>Open-loop results before and after safety-critical fine-tuning</caption>
+<thead><tr><th rowspan="2">Policy</th><th rowspan="2">Fine-tuning</th><th colspan="2">Standard driving</th><th colspan="3">10-frame shift</th><th colspan="3">15-frame shift</th><th colspan="3">20-frame shift</th></tr>
+<tr><th>ADE@3s ↓</th><th>FDE@3s ↓</th><th>minGap ↑</th><th>TTC ↑</th><th>Overlap ↓</th><th>minGap ↑</th><th>TTC ↑</th><th>Overlap ↓</th><th>minGap ↑</th><th>TTC ↑</th><th>Overlap ↓</th></tr></thead>
+<tbody>
+<tr><th scope="rowgroup" rowspan="2">Epona</th><td>Before</td><td>0.814</td><td>2.044</td><td>6.098</td><td>1.716</td><td>3%</td><td>1.573</td><td>0.984</td><td>34%</td><td>0.977</td><td>0.699</td><td>40%</td></tr>
+<tr><td>After</td><td><strong>0.721</strong></td><td><strong>1.897</strong></td><td><strong>6.836</strong></td><td><strong>2.159</strong></td><td><strong>2%</strong></td><td><strong>2.366</strong></td><td><strong>1.203</strong></td><td><strong>24%</strong></td><td><strong>2.274</strong></td><td><strong>0.966</strong></td><td><strong>18%</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" rowspan="2">DriveVLA-W0</th><td>Before</td><td>0.548</td><td>1.589</td><td>5.548</td><td>1.783</td><td>6%</td><td>1.030</td><td>0.984</td><td>38%</td><td>0.449</td><td>0.539</td><td>43%</td></tr>
+<tr><td>After</td><td><strong>0.540</strong></td><td><strong>1.552</strong></td><td><strong>7.027</strong></td><td><strong>2.391</strong></td><td><strong>4%</strong></td><td><strong>2.339</strong></td><td><strong>1.405</strong></td><td><strong>28%</strong></td><td><strong>3.462</strong></td><td><strong>1.296</strong></td><td><strong>9%</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" rowspan="2">WorldDrive</th><td>Before</td><td>0.876</td><td>2.082</td><td>6.560</td><td>1.946</td><td><strong>4%</strong></td><td>1.715</td><td>1.004</td><td>35%</td><td>0.896</td><td>0.600</td><td>42%</td></tr>
+<tr><td>After</td><td><strong>0.700</strong></td><td><strong>1.833</strong></td><td><strong>7.355</strong></td><td><strong>2.482</strong></td><td>5%</td><td><strong>2.732</strong></td><td><strong>1.479</strong></td><td><strong>22%</strong></td><td><strong>3.342</strong></td><td><strong>1.181</strong></td><td><strong>10%</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" rowspan="2">DriveWAM</th><td>Before</td><td>0.412</td><td>1.248</td><td>5.939</td><td>2.007</td><td><strong>5%</strong></td><td>1.385</td><td>1.007</td><td>34%</td><td>0.661</td><td>0.569</td><td>42%</td></tr>
+<tr><td>After</td><td><strong>0.395</strong></td><td><strong>1.155</strong></td><td><strong>5.981</strong></td><td><strong>2.053</strong></td><td><strong>5%</strong></td><td><strong>1.797</strong></td><td><strong>1.184</strong></td><td><strong>28%</strong></td><td><strong>1.170</strong></td><td><strong>0.680</strong></td><td><strong>34%</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" rowspan="2">Qwen-Drive-1.0</th><td>Before</td><td>0.411</td><td>1.257</td><td>6.103</td><td>1.782</td><td>4%</td><td>1.528</td><td>0.933</td><td>34%</td><td>0.535</td><td>0.602</td><td>42%</td></tr>
+<tr><td>After</td><td><strong>0.380</strong></td><td><strong>1.149</strong></td><td><strong>7.328</strong></td><td><strong>2.223</strong></td><td><strong>3%</strong></td><td><strong>2.928</strong></td><td><strong>1.379</strong></td><td><strong>21%</strong></td><td><strong>2.688</strong></td><td><strong>1.099</strong></td><td><strong>13%</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" rowspan="2">Alpamayo 1.5 10B</th><td>Before</td><td><strong>0.358</strong></td><td><strong>1.069</strong></td><td>6.593</td><td>2.324</td><td>3%</td><td>2.983</td><td>1.624</td><td>18%</td><td>2.748</td><td>1.224</td><td>11%</td></tr>
+<tr><td>After</td><td>0.386</td><td>1.142</td><td><strong>7.282</strong></td><td><strong>2.643</strong></td><td><strong>2%</strong></td><td><strong>3.648</strong></td><td><strong>1.946</strong></td><td><strong>12%</strong></td><td><strong>4.296</strong></td><td><strong>1.650</strong></td><td><strong>5%</strong></td></tr>
+</tbody>
+</table></div>
+<p class="note">ADE and FDE measure average and final displacement error. MinGap is the minimum clearance in meters and TTC is time to collision in seconds. Arrows indicate the preferred direction. Bold values mark the better result for each policy.</p>
+<figure class="player" id="plans">
+<div class="screen">
+<div class="labels"><b>Driving history</b><b>WorldDrive</b><b>DriveVLA-W0</b></div>
+<video muted playsinline preload="none" src="media/plans.mp4" poster="media/plans.jpg" aria-label="Open-loop plans before and after fine-tuning at a 20-frame shift"></video>
+<div class="controls"></div>
+</div>
+</figure>
+<p class="note">The camera freezes after nine history frames while the overhead views show the three-second plans. The <strong class="red">original plans</strong> overlap the orange vehicle. The <strong class="green">fine-tuned plans</strong> avoid it.</p>
+</section>
+<section id="closed" class="tint"><div class="wrap">
+<h2>Closed-loop policy evaluation</h2>
+<p>The simulator updates the scene after each action. The safety score is the percentage of 292 scenes completed without an at-fault collision or leaving the road. All six policies improved their safety scores, while five made less progress along the route.</p>
+<div class="scroll" role="region" aria-label="Closed-loop results" tabindex="0">
+<table><caption>Closed-loop results before and after safety-critical fine-tuning</caption>
+<thead><tr><th>Policy</th><th>Fine-tuning</th><th>Safety score (%) ↑</th><th>Progress ↑</th></tr></thead>
+<tbody>
+<tr><th scope="rowgroup" rowspan="2">Epona</th><td>Before</td><td>34.9</td><td><strong>0.764</strong></td></tr>
+<tr><td>After</td><td><strong>52.4</strong></td><td>0.747</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" rowspan="2">DriveVLA-W0</th><td>Before</td><td>60.3</td><td><strong>0.765</strong></td></tr>
+<tr><td>After</td><td><strong>72.3</strong></td><td>0.751</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" rowspan="2">WorldDrive</th><td>Before</td><td>49.0</td><td><strong>0.632</strong></td></tr>
+<tr><td>After</td><td><strong>65.4</strong></td><td>0.590</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" rowspan="2">DriveWAM</th><td>Before</td><td>40.8</td><td><strong>0.747</strong></td></tr>
+<tr><td>After</td><td><strong>61.0</strong></td><td>0.675</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" rowspan="2">Qwen-Drive-1.0</th><td>Before</td><td>63.0</td><td>0.534</td></tr>
+<tr><td>After</td><td><strong>65.8</strong></td><td><strong>0.543</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" rowspan="2">Alpamayo 1.5 10B</th><td>Before</td><td>89.4</td><td><strong>0.745</strong></td></tr>
+<tr><td>After</td><td><strong>90.1</strong></td><td>0.727</td></tr>
+</tbody>
+</table></div>
+<figure class="player" id="demo">
+<div class="screen">
+<div class="pair">
+<div><video muted playsinline preload="none" poster="media/Epona-before.jpg" src="media/Epona-before.mp4" aria-label="Epona before fine-tuning"></video><b>Before fine-tuning</b></div>
+<div><video muted playsinline preload="none" poster="media/Epona-after.jpg" src="media/Epona-after.mp4" aria-label="Epona after fine-tuning"></video><b>After fine-tuning</b></div>
+<div><video muted playsinline preload="none" poster="media/Epona-bev.jpg" src="media/Epona-bev.mp4" aria-label="Epona overhead comparison"></video></div>
+</div>
+<div class="controls">
+<div class="switch" aria-label="Simulator scene" role="group"><button aria-pressed="true">Epona</button><button aria-pressed="false">DriveWAM</button></div>
+</div>
+</div>
+<figcaption id="scene" aria-live="polite">In this closed-loop simulation, Epona hits the car ahead. After fine-tuning, it slows down and leaves a gap.</figcaption>
+</figure>
+<p class="note">The overhead view shows both runs up to the original collision. Red marks the original policy, green the fine-tuned policy and orange the other vehicle.</p>
+</div></section>
+</main>
+<footer><p>Adapted from the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a> and <a href="https://nerfies.github.io/" target="_blank" rel="noopener">Nerfies</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p></footer>
+<dialog aria-label="Narrated project video">
+<div><strong>DangerWorld for Safer Policy</strong><button aria-label="Close video">×</button></div>
+<video preload="none" playsinline controls src="media/overview.mp4" aria-label="Full project video with narration and embedded captions"></video>
+</dialog>
+</body>
+</html>
